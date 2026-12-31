@@ -3,7 +3,6 @@
 Central dataset schema for the Sri Lanka Used Vehicle Price Estimator.
 """
 
-# Vehicle attributes used by the ML model
 FEATURE_COLUMNS = [
     "brand",
     "model",
@@ -12,14 +11,13 @@ FEATURE_COLUMNS = [
     "engine_cc",
     "fuel_type",
     "transmission",
-    "location",
+    "city",
+    "district",
     "condition",
 ]
 
-# Target variable
 TARGET_COLUMN = "price_lkr"
 
-# Internal collection metadata
 METADATA_COLUMNS = [
     "source",
     "listing_id",
@@ -27,14 +25,18 @@ METADATA_COLUMNS = [
     "listing_url",
 ]
 
-# Complete raw dataset structure
+RAW_MEASUREMENT_COLUMNS = [
+    "mileage_raw",
+    "engine_raw",
+]
+
 ALL_COLUMNS = (
     FEATURE_COLUMNS
     + [TARGET_COLUMN]
+    + RAW_MEASUREMENT_COLUMNS
     + METADATA_COLUMNS
 )
 
-# Expected data types
 NUMERIC_COLUMNS = [
     "year",
     "mileage_km",
@@ -47,12 +49,9 @@ CATEGORICAL_COLUMNS = [
     "model",
     "fuel_type",
     "transmission",
-    "location",
+    "city",
+    "district",
     "condition",
 ]
 
-# Permitted collection sources
-ALLOWED_SOURCES = [
-    "ikman",
-    "riyasewana",
-]
+ALLOWED_SOURCES = ["ikman", "riyasewana"]

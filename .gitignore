@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+
+# Raw and temporary data
+data/raw/*
+data/processed/*
+
+# Keep data documentation
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Model artifacts
+models/*.cbm
+models/*.joblib
+models/*.pkl
+
+# Temporary files
+*.log
+.DS_Store
