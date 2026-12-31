@@ -12,6 +12,9 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; VehiclePriceResearch/1.0)"
 }
 
+session = requests.Session()
+session.headers.update(HEADERS)
+
 SAMPLE_LISTINGS = {
     "ikman": (
         "https://ikman.lk/en/ad/"
@@ -150,6 +153,9 @@ def parse_ikman(soup, url):
         elif key == "mileage":
             record["mileage_raw"] = value
             record["mileage_km"] = extract_number(value)
+        elif key == "body":
+            record["body_type"] = value
+
 
     # Extract city and district from location links.
     city_element = soup.select_one(
@@ -220,8 +226,16 @@ def parse_riyasewana(soup, url):
 
 
 def extract_listing(source, url):
-    response = requests.get(url, headers=HEADERS, timeout=60)
+    response = session.get(url, timeout=(10, 60))
     response.raise_for_status()
+
+    requested_url = url.split("?")[0].rstrip("/")
+    final_url = response.url.split("?")[0].rstrip("/")
+
+    if requested_url != final_url:
+        raise ValueError(
+            f"Listing redirected to a different URL: {final_url}"
+        )
 
     soup = BeautifulSoup(response.text, "html.parser")
 

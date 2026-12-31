@@ -9,7 +9,6 @@ Recognition continuous assessment.
 ## Data Sources
 
 - ikman.lk
-- Riyasewana.com
 
 ## Dataset Size
 
@@ -35,8 +34,8 @@ price_lkr: Advertised vehicle price in Sri Lankan Rupees.
 
 ## Collection Method
 
-Authorized collection from Sri Lankan vehicle
-marketplace listings.
+Authorized collection of used passenger vehicle listings
+from ikman.lk, subject to the agreed access conditions.
 
 ## Privacy
 

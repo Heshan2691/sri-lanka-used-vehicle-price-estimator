@@ -240,10 +240,12 @@ def normalize_location(value):
     return value.title()
 
 
+
 def normalize_record(record):
 
     result = record.copy()
     issues = []
+    data_quality_notes = []
 
     fuel = normalize_fuel(
         record.get("fuel_type")
@@ -277,18 +279,58 @@ def normalize_record(record):
         normalized_engine = None
 
         issues.append(
-            "Electric vehicle: original engine_cc requires verification"
+            "Electric vehicle has a reported engine capacity; "
+            "original value requires verification"
+        )
+
+        data_quality_notes.append(
+            f"Source reported engine capacity '{raw_engine}' "
+            "for an electric vehicle. Normalized engine_cc "
+            "was set to missing."
+        )
+
+    # Normalize the body type without modifying the raw field.
+    body_type = clean_text(record.get("body_type"))
+
+    if body_type:
+        body_type = body_type.replace("CoupÃ©", "Coupé")
+        body_type = body_type.replace("Coupã©", "Coupé")
+        body_type = body_type.strip()
+
+    # Track whether body type was inferred rather than extracted.
+    body_type_inferred = False
+
+    normalized_brand = normalize_brand(
+        record.get("brand")
+    )
+
+    normalized_model = normalize_model(
+        record.get("model")
+    )
+
+    # Verified model-based inference:
+    # Honda Vezel is classified as an SUV/crossover.
+    if (
+        body_type is None
+        and normalized_brand == "Honda"
+        and normalized_model is not None
+        and normalized_model.lower().startswith("vezel")
+    ):
+
+        body_type = "SUV"
+        body_type_inferred = True
+
+        data_quality_notes.append(
+            "Body type inferred as SUV from the verified "
+            "Honda Vezel model; original listing body type "
+            "was missing."
         )
 
     result.update({
 
-        "normalized_brand": normalize_brand(
-            record.get("brand")
-        ),
+        "normalized_brand": normalized_brand,
 
-        "normalized_model": normalize_model(
-            record.get("model")
-        ),
+        "normalized_model": normalized_model,
 
         "normalized_year": parse_number(
             record.get("year")
@@ -322,9 +364,16 @@ def normalize_record(record):
 
         "normalization_issues": "; ".join(issues),
 
+        "normalized_body_type": body_type,
+
+        "body_type_inferred": body_type_inferred,
+
+        "data_quality_notes": "; ".join(data_quality_notes),
+
     })
 
     return result
+
 
 
 def main():

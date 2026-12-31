@@ -11,6 +11,7 @@ FEATURE_COLUMNS = [
     "engine_cc",
     "fuel_type",
     "transmission",
+    "body_type",
     "city",
     "district",
     "condition",
@@ -49,9 +50,10 @@ CATEGORICAL_COLUMNS = [
     "model",
     "fuel_type",
     "transmission",
+    "body_type",
     "city",
     "district",
     "condition",
 ]
 
-ALLOWED_SOURCES = ["ikman", "riyasewana"]
+ALLOWED_SOURCES = ["ikman"]

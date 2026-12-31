@@ -6,18 +6,17 @@ Sri Lanka Used Vehicle Price Estimator
 
 ## Authorized Sources
 
-| Source     | Permission | Collection Status |
-| ---------- | ---------- | ----------------- |
-| ikman.lk   | Obtained   | Pending           |
-| Riyasewana | Obtained   | Pending           |
+| Source     | Permission | Collection Status     |
+| ---------- | ---------- | --------------------- |
+| ikman.lk   | Obtained   | Active                |
+| Riyasewana | Not used   | Excluded from project |
 
 ## Collection Targets
 
-| Source     | Target Records |
-| ---------- | -------------: |
-| ikman.lk   |          2,000 |
-| Riyasewana |          2,000 |
-| Total      |          4,000 |
+| Source   | Target Records |
+| -------- | -------------: |
+| ikman.lk |          4,000 |
+| Total    |          4,000 |
 
 ## Collection Rules
 

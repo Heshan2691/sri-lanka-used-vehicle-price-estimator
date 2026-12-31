@@ -3,26 +3,22 @@ __pycache__/
 *.py[cod]
 venv/
 .env
-
-# Jupyter
 .ipynb_checkpoints/
-
-# IDE
 .vscode/
 
-# Raw and temporary data
+# Raw and processed datasets
 data/raw/*
 data/processed/*
 
-# Keep data documentation
+# Keep directory placeholders
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
-# Model artifacts
+# Trained models
 models/*.cbm
 models/*.joblib
 models/*.pkl
 
-# Temporary files
+# Generated logs
 *.log
 .DS_Store

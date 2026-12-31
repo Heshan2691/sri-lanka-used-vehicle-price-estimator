@@ -10,20 +10,15 @@ from bs4 import BeautifulSoup
 from src.scrape import HEADERS
 
 
-SEARCH_PAGES = {
-    "ikman": "https://ikman.lk/en/ads/sri-lanka/cars",
-    "riyasewana": "https://riyasewana.com/search/cars",
-}
+SEARCH_URL = "https://ikman.lk/en/ads/sri-lanka/cars"
 
-# Controlled test limit. Do not increase until collection
-# conditions and extraction quality have been verified.
-MAX_PAGES_PER_SOURCE = 3
+# Controlled testing limit.
+# Keep this low until collection conditions are verified.
+MAX_PAGES = 10
 
 REQUEST_DELAY_SECONDS = 5
 
-OUTPUT_FILE = Path(
-    "data/raw/discovered_listing_urls.csv"
-)
+OUTPUT_FILE = Path("data/raw/discovered_listing_urls_batch_02.csv")
 
 
 def get_page(session, url):
@@ -40,21 +35,11 @@ def get_page(session, url):
     )
 
 
-def extract_listing_urls(soup, source):
-
-    if source == "ikman":
-        selector = 'a[href*="/en/ad/"]'
-        expected_domain = "ikman.lk"
-        expected_path = "/en/ad/"
-
-    else:
-        selector = 'a[href*="/buy/"]'
-        expected_domain = "riyasewana.com"
-        expected_path = "/buy/"
+def extract_listing_urls(soup):
 
     urls = set()
 
-    for link in soup.select(selector):
+    for link in soup.select('a[href*="/en/ad/"]'):
 
         href = link.get("href", "").strip()
 
@@ -62,16 +47,19 @@ def extract_listing_urls(soup, source):
             continue
 
         absolute_url = urljoin(
-            SEARCH_PAGES[source],
+            SEARCH_URL,
             href
         )
 
         parsed = urlparse(absolute_url)
 
-        if parsed.netloc != expected_domain:
+        if parsed.netloc not in {
+            "ikman.lk",
+            "www.ikman.lk"
+        }:
             continue
 
-        if not parsed.path.startswith(expected_path):
+        if not parsed.path.startswith("/en/ad/"):
             continue
 
         clean_url = parsed._replace(
@@ -84,46 +72,26 @@ def extract_listing_urls(soup, source):
     return urls
 
 
-def get_next_page_url(source, soup, page_number):
+def get_next_page_url(page_number):
 
-    if source == "ikman":
-
-        if page_number >= MAX_PAGES_PER_SOURCE:
-            return None
-
-        return (
-            f"{SEARCH_PAGES[source]}"
-            f"?page={page_number + 1}"
-        )
-
-    next_link = soup.select_one(
-        'a[rel="next"][href]'
-    )
-
-    if not next_link:
+    if page_number >= MAX_PAGES:
         return None
 
-    return urljoin(
-        SEARCH_PAGES[source],
-        next_link["href"]
-    )
+    return f"{SEARCH_URL}?page={page_number + 1}"
 
 
-def discover_source(session, source):
+def discover_listings(session):
 
     print("\n" + "=" * 60)
-    print(f"DISCOVERING: {source.upper()}")
+    print("DISCOVERING IKMAN CAR LISTINGS")
     print("=" * 60)
 
-    current_url = SEARCH_PAGES[source]
+    current_url = SEARCH_URL
 
     visited_pages = set()
     discovered_urls = set()
 
-    for page_number in range(
-        1,
-        MAX_PAGES_PER_SOURCE + 1
-    ):
+    for page_number in range(1, MAX_PAGES + 1):
 
         if current_url in visited_pages:
             print("Repeated page detected. Stopping.")
@@ -144,10 +112,7 @@ def discover_source(session, source):
 
         visited_pages.add(current_url)
 
-        page_urls = extract_listing_urls(
-            soup,
-            source
-        )
+        page_urls = extract_listing_urls(soup)
 
         new_urls = page_urls - discovered_urls
 
@@ -156,31 +121,23 @@ def discover_source(session, source):
         print("URLs found:", len(page_urls))
         print("New unique URLs:", len(new_urls))
 
-        if page_number == MAX_PAGES_PER_SOURCE:
-            break
-
-        next_url = get_next_page_url(
-            source,
-            soup,
-            page_number
-        )
+        next_url = get_next_page_url(page_number)
 
         if not next_url:
-            print("No next page found.")
             break
 
         current_url = next_url
 
         time.sleep(REQUEST_DELAY_SECONDS)
 
-    print("\nSource summary:")
+    print("\nDiscovery summary:")
     print("Pages visited:", len(visited_pages))
     print("Unique listing URLs:", len(discovered_urls))
 
     return discovered_urls
 
 
-def save_results(records):
+def save_results(urls):
 
     OUTPUT_FILE.parent.mkdir(
         parents=True,
@@ -202,48 +159,31 @@ def save_results(records):
         )
 
         writer.writeheader()
-        writer.writerows(records)
+
+        for url in sorted(urls):
+
+            writer.writerow({
+                "source": "ikman",
+                "listing_url": url
+            })
 
 
 def main():
 
     session = requests.Session()
+
     session.headers.update(HEADERS)
 
-    all_records = []
+    urls = discover_listings(session)
 
-    for source in SEARCH_PAGES:
-
-        urls = discover_source(
-            session,
-            source
-        )
-
-        for url in sorted(urls):
-
-            all_records.append({
-                "source": source,
-                "listing_url": url
-            })
-
-        time.sleep(REQUEST_DELAY_SECONDS)
-
-    save_results(all_records)
+    save_results(urls)
 
     print("\n" + "=" * 60)
     print("FINAL DISCOVERY SUMMARY")
     print("=" * 60)
 
-    for source in SEARCH_PAGES:
-
-        count = sum(
-            1 for record in all_records
-            if record["source"] == source
-        )
-
-        print(f"{source}: {count}")
-
-    print("Total listing URLs:", len(all_records))
+    print("Source: ikman")
+    print("Total unique listing URLs:", len(urls))
     print("Saved to:", OUTPUT_FILE)
 
 
